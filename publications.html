@@ -526,8 +526,11 @@ const HIGHLIGHTS = {
   ai:  ["ML/AI conferences", "Machine learning and artificial intelligence conferences"]
 };
 
-/* Journals and conferences. The filter lists them in the order written here:
-   move a line up or down to change the order. The first VENUES_SHOWN appear
+/* Journals and conferences. The filter lists them by number of papers, most
+   first, and updates itself when papers are added. Venues with the same number
+   appear in the order written here (currently UTD24 journals, Transportation
+   Science and JAIR first, then ML/AI conferences, then the rest): move a line
+   up or down to change that. The first VENUES_SHOWN appear
    before "Show all"; the rest appear when it is clicked.
    utd / ai flags put a venue in the UTD24 and ML/AI conference groups
    shown at the top of the filter.
@@ -543,27 +546,27 @@ const VENUES = {
   cor:      { s: "Computers & OR",                  f: "Computers & Operations Research" },
   ts:       { s: "Transportation Science",          f: "Transportation Science" },
   omega:    { s: "Omega",                           f: "Omega: The International Journal of Management Science" },
+  pom:      { s: "POM",                             f: "Production and Operations Management", utd: true },
   trb:      { s: "Transportation Research B",       f: "Transportation Research Part B: Methodological" },
   tre:      { s: "Transportation Research E",       f: "Transportation Research Part E: Logistics and Transportation Review" },
   or:       { s: "Operations Research",             f: "Operations Research", utd: true },
   msom:     { s: "MSOM",                            f: "Manufacturing & Service Operations Management", utd: true },
+  jair:     { s: "JAIR",                            f: "Journal of Artificial Intelligence Research" },
   aaai:     { s: "AAAI",                            f: "AAAI Conference on Artificial Intelligence", ai: true },
   aistats:  { s: "AISTATS",                         f: "International Conference on Artificial Intelligence and Statistics (AISTATS)", ai: true },
-  jair:     { s: "JAIR",                            f: "Journal of Artificial Intelligence Research" },
   ejor:     { s: "EJOR",                            f: "European Journal of Operational Research" },
   ijoo:     { s: "INFORMS J. on Optimization",      f: "INFORMS Journal on Optimization" },
   aisoc:    { s: "AI & Society",                    f: "AI & Society" },
   ricg:     { s: "Revue int. de cas en gestion",    f: "Revue internationale de cas en gestion", filter: false },
   neurips:  { s: "NeurIPS",                         f: "Advances in Neural Information Processing Systems (NeurIPS)", ai: true },
-  pom:      { s: "POM",                             f: "Production and Operations Management", utd: true },
+  icaps:    { s: "ICAPS",                           f: "International Conference on Automated Planning and Scheduling (ICAPS)", ai: true },
+  ecml:     { s: "ECML PKDD",                       f: "European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases (ECML PKDD)", ai: true },
+  cpaior:   { s: "CPAIOR",                          f: "Integration of Constraint Programming, Artificial Intelligence, and Operations Research (CPAIOR)", ai: true },
   trc:      { s: "Transportation Research C",       f: "Transportation Research Part C: Emerging Technologies" },
   trd:      { s: "Transportation Research D",       f: "Transportation Research Part D: Transport and Environment" },
-  icaps:    { s: "ICAPS",                           f: "International Conference on Automated Planning and Scheduling (ICAPS)", ai: true },
   ijaa:     { s: "INFORMS J. on Applied Analytics", f: "INFORMS Journal on Applied Analytics" },
   ijpr:     { s: "Int. J. of Production Research", f: "International Journal of Production Research" },
-  cpaior:   { s: "CPAIOR",                          f: "Integration of Constraint Programming, Artificial Intelligence, and Operations Research (CPAIOR)", ai: true },
   networks: { s: "Networks",                        f: "Networks" },
-  ecml:     { s: "ECML PKDD",                       f: "European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases (ECML PKDD)", ai: true },
   ecr:      { s: "Electronic Commerce Research",    f: "Electronic Commerce Research" },
   emr:      { s: "IEEE Eng. Management Review",     f: "IEEE Engineering Management Review" },
   tase:     { s: "IEEE T-ASE",                      f: "IEEE Transactions on Automation Science and Engineering" },
@@ -1058,8 +1061,10 @@ const PUBS = [
     });
   }
   makeChips("chips-method", "method", Object.keys(METHODS).filter(k => total("method", k) > 0), "chip-method");
+  // Most papers first; venues with the same number keep the order written in VENUES
   const venueKeys = Object.keys(VENUES)
-    .filter(k => VENUES[k].filter !== false && total("venue", k) > 0);
+    .filter(k => VENUES[k].filter !== false && total("venue", k) > 0)
+    .sort((a, b) => total("venue", b) - total("venue", a));
   makeChips("chips-venue", "venue", venueKeys, "chip-venue");
   makeChips("chips-type", "type", Object.keys(TYPES).filter(k => total("type", k) > 0), "chip-type");
   makeChips("chips-vset", "venue", Object.keys(HIGHLIGHTS).map(k => "@" + k), "chip-hl");
